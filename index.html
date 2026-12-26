@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Coach</title>
+<style>
+* {
+ box-sizing: border-box;
+}
+body {
+ background: #000;
+ color: #fff;
+ font-family: Arial, sans-serif;
+ text-align: center;
+ margin: 0;
+ padding: 20px;
+}
+h1 {
+ font-size: 32px;
+}
+input, button {
+ width: 100%;
+ max-width: 400px;
+ font-size: 24px;
+ padding: 15px;
+ margin: 8px auto;
+ border-radius: 12px;
+}
+input {
+ background: #222;
+ color: white;
+ border: 2px solid #888;
+}
+button {
+ background: #00ff88;
+ color: black;
+ border: none;
+ font-weight: bold;
+}
+button:focus, input:focus {
+ outline: 3px solid white;
+}
+#result {
+ color: #00ff88;
+ font-size: 36px;
+ font-weight: bold;
+}
+</style>
+</head>
+<body>
+<h1>Chess Coach</h1>
+<p>Practice Mode</p>
+<input id="move"
+ placeholder="Example: e2e4"
+ maxlength="5"
+ autocomplete="off">
+<button onclick="submitMove()">Submit Move</button>
+<button onclick="resetGame()">Reset</button>
+<p id="result">Ready</p>
+<script>
+function submitMove() {
+ var move = document.getElementById("move")
+ .value.trim().toLowerCase();
+ if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)) {
+ document.getElementById("result").textContent =
+ "Invalid move format";
+ return;
+ }
+ document.getElementById("result").textContent =
+ move.slice(0,2).toUpperCase() + " → " +
+ move.slice(2,4).toUpperCase();
+}
+function resetGame() {
+ document.getElementById("move").value = "";
+ document.getElementById("result").textContent = "Ready";
+}
+document.getElementById("move").addEventListener(
+ "keydown", function(e) {
+ if (e.key === "Enter") submitMove();
+});
+</script>
+</body>
+</html>
