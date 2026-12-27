@@ -5,25 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Coach</title>
 <style>
-* {
- box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 body {
- background: #000;
- color: #fff;
+ background: black;
+ color: white;
  font-family: Arial, sans-serif;
  text-align: center;
  margin: 0;
- padding: 20px;
+ padding: 18px;
 }
-h1 {
- font-size: 32px;
-}
+h1 { font-size: 32px; }
 input, button {
  width: 100%;
  max-width: 400px;
  font-size: 24px;
- padding: 15px;
+ padding: 14px;
  margin: 8px auto;
  border-radius: 12px;
 }
@@ -50,33 +46,86 @@ button:focus, input:focus {
 </head>
 <body>
 <h1>Chess Coach</h1>
-<p>Practice Mode</p>
+<p>Voice Practice Mode</p>
 <input id="move"
- placeholder="Example: e2e4"
- maxlength="5"
+ placeholder="Say E two to E four"
  autocomplete="off">
 <button onclick="submitMove()">Submit Move</button>
 <button onclick="resetGame()">Reset</button>
 <p id="result">Ready</p>
 <script>
 function submitMove() {
- var move = document.getElementById("move")
- .value.trim().toLowerCase();
- if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move)) {
- document.getElementById("result").textContent =
- "Invalid move format";
+ var text = document.getElementById("move")
+ .value.toLowerCase();
+
+ var letters = {
+ alpha:"a", ay:"a",
+ bravo:"b", bee:"b", be:"b",
+ charlie:"c", see:"c", sea:"c",
+ delta:"d", dee:"d",
+ echo:"e",
+ foxtrot:"f", ef:"f",
+ golf:"g", gee:"g",
+ hotel:"h", aitch:"h"
+ };
+
+ var numbers = {
+ one:"1", won:"1",
+ two:"2", too:"2", to:"2",
+ three:"3",
+ four:"4", for:"4",
+ five:"5",
+ six:"6",
+ seven:"7",
+ eight:"8", ate:"8"
+ };
+
+ text = text.replace(/[^a-z0-9\s]/g," ");
+ var words = text.trim().split(/\s+/);
+
+ var squares = [];
+ for (var i = 0; i < words.length; i++) {
+ var w = words[i];
+ if (/^[a-h][1-8]$/.test(w)) {
+ squares.push(w);
+ continue;
+ }
+ if (/^[a-h][1-8][a-h][1-8]$/.test(w)) {
+ squares.push(w.slice(0,2),w.slice(2,4));
+ continue;
+ }
+ var letter = letters[w] || w;
+ var next = words[i+1] || "";
+ var number = numbers[next] || next;
+
+ if (/^[a-h]$/.test(letter) &&
+ /^[1-8]$/.test(number)) {
+ squares.push(letter + number);
+ i++;
+ }
+ }
+
+ var result = document.getElementById("result");
+
+ if (squares.length !== 2 ||
+ squares[0] === squares[1]) {
+ result.textContent = "Repeat both squares";
  return;
  }
- document.getElementById("result").textContent =
- move.slice(0,2).toUpperCase() + " → " +
- move.slice(2,4).toUpperCase();
+
+ result.textContent =
+ squares[0].toUpperCase() + " → " +
+ squares[1].toUpperCase();
 }
+
 function resetGame() {
  document.getElementById("move").value = "";
- document.getElementById("result").textContent = "Ready";
+ document.getElementById("result").textContent =
+ "Ready";
 }
-document.getElementById("move").addEventListener(
- "keydown", function(e) {
+
+document.getElementById("move")
+.addEventListener("keydown", function(e) {
  if (e.key === "Enter") submitMove();
 });
 </script>
